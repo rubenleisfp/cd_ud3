@@ -1,11 +1,26 @@
 package com.parking;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@Tag("tarifa")
 class TarifaTest {
+
+    @Test
+    @Tag("lenta")
+    @Timeout(5)
+    void laTarifaNuncaSuperaElMaximoNiBajaDeCero() {
+        for (int minutos = 0; minutos <= 1000000; minutos++) {
+            double importe = Tarifa.calcular(minutos);
+            assertTrue(importe >= 0 && importe <= Tarifa.MAXIMO_DIARIO,
+                    "Importe fuera de rango para " + minutos + " minutos");
+        }
+    }
+
 
     @Test
     @DisplayName("Hasta 10 minutos la estancia es gratuita")
