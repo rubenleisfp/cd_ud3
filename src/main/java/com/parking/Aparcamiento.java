@@ -30,8 +30,9 @@ public class Aparcamiento {
         if (!matriculas.contains(m)) {
             throw new IllegalStateException("El vehículo no está dentro: " + m);
         }
+        double importe = Tarifa.calcular(minutos);   // puede lanzar excepción: aún no se ha modificado nada
         matriculas.remove(m);
-        return Tarifa.calcular(minutos);
+        return importe;
     }
 
     public int plazasLibres() {
