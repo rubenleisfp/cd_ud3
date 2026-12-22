@@ -61,4 +61,32 @@ class GestorSalidasTest {
         assertTrue(excepcionProducida, "Debe lanzarse IllegalArgumentException");
         verifyNoInteractions(pasarela, sms);
     }
+
+    @Test
+    void siElSmsFallaElCobroSigueSiendoCorrecto() {
+        when(pasarela.cobrar("1234ABC", 18.0)).thenReturn(true);
+        doThrow(new IllegalStateException("Sin cobertura"))
+                .when(sms).enviar(anyString(), anyString());
+
+        boolean resultado = gestor.cobrarSalida("1234ABC", 700, "600123456");
+
+        assertTrue(resultado);
+        verify(pasarela).cobrar("1234ABC", 18.0);
+    }
+
+    @Test
+    void siLaPasarelaSeCaeLaExcepcionSePropagaYNoSeEnviaSms() {
+        when(pasarela.cobrar(anyString(), anyDouble()))
+                .thenThrow(new IllegalStateException("Banco caído"));
+        String mensaje = null;
+
+        try {
+            gestor.cobrarSalida("1234ABC", 700, "600123456");
+        } catch (IllegalStateException e) {
+            mensaje = e.getMessage();
+        }
+
+        assertEquals("Banco caído", mensaje);
+        verifyNoInteractions(sms);
+    }
 }
