@@ -15,7 +15,12 @@ public class GestorSalidas {
         if (importe == 0.0) {
             return true;
         }
-        boolean pagado = pasarela.cobrar(matricula, importe);
+        boolean pagado = false;
+        int intentos = 0;
+        while (!pagado && intentos < 3) {
+            pagado = pasarela.cobrar(matricula, importe);
+            intentos = intentos + 1;
+        }
         if (!pagado) {
             return false;
         }

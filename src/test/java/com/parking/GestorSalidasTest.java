@@ -117,4 +117,37 @@ class GestorSalidasTest {
         verify(pasarela, never()).cobrar(eq("9999ZZZ"), anyDouble());
     }
 
+    @Test
+    void siCobraALaPrimeraSoloLlamaUnaVezYEnviaUnSms() {
+        when(pasarela.cobrar("1234ABC", 18.0)).thenReturn(true);
+
+        boolean resultado = gestor.cobrarSalida("1234ABC", 700, "600123456");
+
+        assertTrue(resultado);
+        verify(pasarela, times(1)).cobrar("1234ABC", 18.0);
+        verify(sms, times(1)).enviar(eq("600123456"), anyString());
+    }
+
+    @Test
+    void siRechazaDosVecesYCobraALaTerceraEnviaUnSolSms() {
+        when(pasarela.cobrar("1234ABC", 18.0)).thenReturn(false, false, true);
+
+        boolean resultado = gestor.cobrarSalida("1234ABC", 700, "600123456");
+
+        assertTrue(resultado);
+        verify(pasarela, times(3)).cobrar("1234ABC", 18.0);
+        verify(sms, times(1)).enviar(eq("600123456"), anyString());
+    }
+
+    @Test
+    void siRechazaSiempreHaceTresIntentosYNoEnviaSms() {
+        when(pasarela.cobrar("1234ABC", 18.0)).thenReturn(false);
+
+        boolean resultado = gestor.cobrarSalida("1234ABC", 700, "600123456");
+
+        assertFalse(resultado);
+        verify(pasarela, times(3)).cobrar("1234ABC", 18.0);
+        verifyNoInteractions(sms);
+    }
+
 }
