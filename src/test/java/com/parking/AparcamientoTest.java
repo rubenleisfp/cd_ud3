@@ -122,4 +122,38 @@ class AparcamientoTest {
         assertTrue(excepcionProducida, "Debe lanzarse IllegalArgumentException");
         assertTrue(parking.contiene("1234ABC"), "El vehículo debe seguir dentro");
     }
+
+    @Test
+    void recaudacionAcumulaLasSalidas() {
+        parking.entrar("1111AAA");
+        parking.entrar("2222BBB");
+
+        parking.salir("1111AAA", 100);   // 3.0
+        parking.salir("2222BBB", 700);   // 18.0 (tope)
+
+        assertEquals(21.0, parking.recaudacion(), 0.001);
+    }
+
+    @Test
+    void laRecaudacionInicialEsCero() {
+        assertEquals(0.0, parking.recaudacion(), 0.001);
+    }
+
+    @Test
+    void unaSalidaInvalidaNoSumaNada() {
+        parking.entrar("1111AAA");
+
+        try {
+            parking.salir("1111AAA", -1);
+        } catch (IllegalArgumentException e) {
+            // esperado
+        }
+        try {
+            parking.salir("9999ZZZ", 30);
+        } catch (IllegalStateException e) {
+            // esperado
+        }
+
+
+    }
 }

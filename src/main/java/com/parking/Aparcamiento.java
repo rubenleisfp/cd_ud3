@@ -6,6 +6,7 @@ public class Aparcamiento {
 
     private int capacidad;
     private ArrayList<String> matriculas = new ArrayList<>();
+    private double recaudacion;
 
     public Aparcamiento(int capacidad) {
         if (capacidad <= 0) {
@@ -30,8 +31,9 @@ public class Aparcamiento {
         if (!matriculas.contains(m)) {
             throw new IllegalStateException("El vehículo no está dentro: " + m);
         }
-        double importe = Tarifa.calcular(minutos);   // puede lanzar excepción: aún no se ha modificado nada
+        double importe = Tarifa.calcular(minutos);
         matriculas.remove(m);
+        recaudacion = recaudacion + importe;
         return importe;
     }
 
@@ -52,5 +54,9 @@ public class Aparcamiento {
             throw new IllegalArgumentException("La matrícula es obligatoria");
         }
         return matricula.trim().toUpperCase();
+    }
+
+    public double recaudacion() {
+        return recaudacion;
     }
 }
