@@ -26,6 +26,20 @@ class AparcamientoTest {
         assertFalse(parking.estaCompleto());
     }
 
+    @ParameterizedTest(name = "la capacidad {0} se rechaza")
+    @ValueSource(ints = {0, -1})
+    void constructorRechazaCapacidadNoPositiva(int capacidad) {
+        boolean excepcionProducida = false;
+
+        try {
+            new Aparcamiento(capacidad);
+        } catch (IllegalArgumentException e) {
+            excepcionProducida = true;
+        }
+
+        assertTrue(excepcionProducida, "Debe rechazar la capacidad " + capacidad);
+    }
+
     @Test
     void entrarOcupaUnaPlaza() {
         parking.entrar("1234ABC");
