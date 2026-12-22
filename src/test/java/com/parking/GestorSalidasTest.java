@@ -26,4 +26,39 @@ class GestorSalidasTest {
         assertTrue(resultado);
         verifyNoInteractions(pasarela, sms);
     }
+
+    @Test
+    void cobroCorrectoDevuelveTrueYEnviaElSms() {
+        when(pasarela.cobrar("1234ABC", 18.0)).thenReturn(true);
+
+        boolean resultado = gestor.cobrarSalida("1234ABC", 700, "600123456");
+
+        assertTrue(resultado);
+        verify(pasarela).cobrar("1234ABC", 18.0);
+        verify(sms).enviar(eq("600123456"), contains("18.0"));
+    }
+
+    @Test
+    void cobroRechazadoDevuelveFalseYNoEnviaSms() {
+        when(pasarela.cobrar("1234ABC", 18.0)).thenReturn(false);
+
+        boolean resultado = gestor.cobrarSalida("1234ABC", 700, "600123456");
+
+        assertFalse(resultado);
+        verifyNoInteractions(sms);
+    }
+
+    @Test
+    void minutosNegativosSeRechazanSinLlamarAServicios() {
+        boolean excepcionProducida = false;
+
+        try {
+            gestor.cobrarSalida("1234ABC", -5, "600123456");
+        } catch (IllegalArgumentException e) {
+            excepcionProducida = true;
+        }
+
+        assertTrue(excepcionProducida, "Debe lanzarse IllegalArgumentException");
+        verifyNoInteractions(pasarela, sms);
+    }
 }
