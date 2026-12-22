@@ -89,4 +89,32 @@ class GestorSalidasTest {
         assertEquals("Banco caído", mensaje);
         verifyNoInteractions(sms);
     }
+    @Test
+    void cobroConComodines() {
+        when(pasarela.cobrar(eq("1234ABC"), anyDouble())).thenReturn(true);
+
+        boolean resultado = gestor.cobrarSalida("1234ABC", 700, "600123456");
+
+        assertTrue(resultado);
+        verify(sms).enviar(eq("600123456"), anyString());
+    }
+
+    @Test
+    void elSmsIncluyeLaPalabraEuros() {
+        when(pasarela.cobrar(anyString(), anyDouble())).thenReturn(true);
+
+        gestor.cobrarSalida("1234ABC", 700, "600123456");
+
+        verify(sms).enviar(anyString(), contains("euros"));
+    }
+
+    @Test
+    void nuncaSeCobraALaMatriculaAjena() {
+        when(pasarela.cobrar(anyString(), anyDouble())).thenReturn(true);
+
+        gestor.cobrarSalida("1234ABC", 700, "600123456");
+
+        verify(pasarela, never()).cobrar(eq("9999ZZZ"), anyDouble());
+    }
+
 }
